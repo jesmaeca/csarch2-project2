@@ -1,0 +1,59 @@
+        :root {
+            --bg: #ffe3ee;
+            --panel: #fff7fa;
+            --ink: #4b1030;
+            --accent: #c8226b;
+            --soft: #ffb3d1;
+            --pale: #ffd6e6;
+            --sans: "Arial", system-ui, sans-serif;
+            --mono: "Space Grotesk", ui-monospace, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.55 var(--sans)
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px 80px
+        }
+
+        .left-column {
+            display: grid;
+            align-content: center;
+            justify-items: end;
+            text-align: right;
+        }
+
+        .right-column {
+            display: grid;
+        }
+
+        
+
+        h1 {
+            font-size: 3.4rem;
+            line-height: 1;
+            font-weight: 800;
+            margin: 0 0 12px;
+            letter-spacing: -.02em
+        }
+
+        h3 {
+            font-size: 1rem;
+            line-height: 1;
+            font-weight: 600;
+            margin: 0 0 12px;
+            letter-spacing: -.02em
+        }

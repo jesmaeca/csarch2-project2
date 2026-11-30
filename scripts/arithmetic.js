@@ -1,0 +1,360 @@
+import { roundNearestTiesToEven } from "./rounding.js";
+
+// ============================ ADDITION ================================ //
+
+/**
+ * Converts a decimal or hexadecimal input into a JavaScript number.
+ *
+ * @param {number|string} input - Decimal number or 64-bit hexadecimal value
+ * @returns {number} Converted floating-point number
+ */
+export function parseOperand(input) {
+  if (typeof input === "number") {
+    return input;
+  }
+
+  const value = input.trim();
+
+  if (/^(0x)?[0-9a-f]{16}$/i.test(value)) {
+    const bits = BigInt(value.startsWith("0x") ? value : `0x${value}`);
+
+    const buffer = new ArrayBuffer(8);
+    const view = new DataView(buffer);
+
+    view.setBigUint64(0, bits);
+    return view.getFloat64(0);
+  }
+
+  const number = Number(value);
+
+  if (Number.isNaN(number)) {
+    throw new Error("Invalid number input.");
+  }
+
+  return number;
+}
+
+/**
+ * Extracts the IEEE 754 binary64 components of a floating-point number.
+ *
+ * @param {number} value - Number to be converted into its IEEE 754 representation
+ * @returns {object} Object containing the sign, exponent, fraction,
+ * significand, unbiased exponent, and type
+ */
+export function unpackDouble(value) {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+
+  view.setFloat64(0, value);
+
+  const bits = view.getBigUint64(0);
+
+  const sign = (bits >> 63n) & 1n;
+  const exponent = (bits >> 52n) & 0x7ffn;
+  const fraction = bits & 0xfffffffffffffn;
+
+  let type;
+
+  if (exponent === 0n) {
+    type = fraction === 0n ? "Zero" : "Subnormal";
+  } else if (exponent === 0x7ffn) {
+    type = fraction === 0n ? "Infinity" : "NaN";
+  } else {
+    type = "Normal";
+  }
+
+  let unbiasedExponent = null;
+
+  if (type === "Normal") {
+    unbiasedExponent = exponent - 1023n;
+  } else if (type === "Subnormal") {
+    unbiasedExponent = -1022n;
+  }
+
+  const significand = type === "Normal" ? (1n << 52n) | fraction : fraction;
+
+  return {
+    sign,
+    exponent,
+    unbiasedExponent,
+    fraction,
+    significand,
+    type,
+  };
+}
+
+/**
+ * Converts a finite operand into an exact integer measured in units of 2^-1074.
+ *
+ * @param {object} unpacked - Unpacked IEEE 754 operand
+ * @returns {bigint} Signed integer representation
+ */
+function toExactInteger(unpacked) {
+  if (unpacked.type === "Zero") {
+    return 0n;
+  }
+
+  const shift =
+    unpacked.type === "Normal" ? unpacked.unbiasedExponent + 1022n : 0n;
+
+  const magnitude = unpacked.significand << shift;
+
+  return unpacked.sign === 1n ? -magnitude : magnitude;
+}
+
+/**
+ * Calculates the number of binary digits in a positive BigInt.
+ *
+ * @param {bigint} value - Positive integer
+ * @returns {number} Number of binary digits
+ */
+function bitLength(value) {
+  return value.toString(2).length;
+}
+
+/**
+ * Extracts the Guard, Round, and Sticky bits before rounding.
+ *
+ * @param {bigint} magnitude - Exact positive integer result
+ * @param {number} shift - Number of discarded binary positions
+ * @returns {object} Guard, Round, and Sticky bits
+ */
+function getGRSBits(magnitude, shift) {
+  if (shift <= 0) {
+    return {
+      guard: 0,
+      round: 0,
+      sticky: 0,
+    };
+  }
+
+  const guard = Number((magnitude >> BigInt(shift - 1)) & 1n);
+  const round = shift >= 2 ? Number((magnitude >> BigInt(shift - 2)) & 1n) : 0;
+  const sticky =
+    shift > 2 && (magnitude & ((1n << BigInt(shift - 2)) - 1n)) !== 0n ? 1 : 0;
+
+  return { guard, round, sticky };
+}
+
+/**
+ * Rounds an exact integer to binary64 precision using
+ * round-to-nearest, ties-to-even.
+ *
+ * @param {bigint} magnitude - Positive exact integer
+ * @returns {bigint} Rounded integer representation
+ */
+function roundExactResult(magnitude) {
+  const binary = magnitude.toString(2);
+  const roundedBinary = roundNearestTiesToEven(binary, 2, 53);
+
+  return BigInt("0b" + roundedBinary);
+}
+
+/**
+ * Converts an exact integer result into its IEEE 754 binary64 bit pattern.
+ *
+ * @param {bigint} exactResult - Signed exact integer result
+ * @returns {object} Packed result and GRS information
+ */
+function packResult(exactResult) {
+  if (exactResult === 0n) {
+    return {
+      bits: 0n,
+      grs: { guard: 0, round: 0, sticky: 0 },
+    };
+  }
+
+  const sign = exactResult < 0n ? 1n : 0n;
+
+  let magnitude = exactResult < 0n ? -exactResult : exactResult;
+  // Exact subnormal results do not require rounding.
+  if (magnitude < 1n << 52n) {
+    return {
+      bits: (sign << 63n) | magnitude,
+      grs: { guard: 0, round: 0, sticky: 0 },
+    };
+  }
+
+  const shift = bitLength(magnitude) - 53;
+  const grs = getGRSBits(magnitude, shift);
+
+  // Round to 53 significant binary digits.
+  magnitude = roundExactResult(magnitude);
+
+  const length = bitLength(magnitude);
+  const unbiasedExponent = BigInt(length - 1) - 1074n;
+
+  // Handle overflow to infinity.
+  if (unbiasedExponent > 1023n) {
+    return {
+      bits: (sign << 63n) | (0x7ffn << 52n),
+      grs,
+    };
+  }
+
+  const significandShift = length - 53;
+  const significand = magnitude >> BigInt(significandShift);
+
+  const fraction = significand & 0xfffffffffffffn;
+  const exponent = unbiasedExponent + 1023n;
+
+  const bits = (sign << 63n) | (exponent << 52n) | fraction;
+
+  return { bits, grs };
+}
+
+/**
+ * Converts a 64-bit IEEE 754 bit pattern into a JavaScript number.
+ *
+ * @param {bigint} bits - Packed IEEE 754 representation
+ * @returns {number} Floating-point result
+ */
+function bitsToNumber(bits) {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+
+  view.setBigUint64(0, bits);
+
+  return view.getFloat64(0);
+}
+
+/**
+ * Formats a 64-bit IEEE 754 pattern into binary and hexadecimal.
+ *
+ * @param {bigint} bits - Packed IEEE 754 representation
+ * @returns {object} Binary and hexadecimal representations
+ */
+function formatResult(bits) {
+  const binary = bits.toString(2).padStart(64, "0");
+
+  return {
+    binary: `${binary[0]} ${binary.slice(1, 12)} ${binary.slice(12)}`,
+    hex: `0x${bits.toString(16).padStart(16, "0")}`,
+  };
+}
+
+/**
+ * Creates a formatted result for special floating-point cases.
+ *
+ * @param {number} value - Special floating-point result
+ * @param {string} explanation - Reason for the special case
+ * @returns {object} Result and its IEEE 754 representations
+ */
+function specialResult(value, explanation) {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+
+  view.setFloat64(0, value);
+
+  const bits = view.getBigUint64(0);
+  const formatted = formatResult(bits);
+
+  return {
+    result: value,
+    binary: formatted.binary,
+    hex: formatted.hex,
+    grs: { guard: 0, round: 0, sticky: 0 },
+    steps: [explanation],
+  };
+}
+
+/**
+ * Performs IEEE 754 binary64 floating-point addition.
+ *
+ * @param {number|string} num1 - First decimal or hexadecimal operand
+ * @param {number|string} num2 - Second decimal or hexadecimal operand
+ * @returns {object} Addition result and its IEEE 754 representations
+ */
+export function addIEEE754(num1, num2) {
+  const value1 = parseOperand(num1);
+  const value2 = parseOperand(num2);
+
+  const unpacked1 = unpackDouble(value1);
+  const unpacked2 = unpackDouble(value2);
+
+  const steps = [];
+
+  // Handle NaN operands
+  if (unpacked1.type === "NaN" || unpacked2.type === "NaN") {
+    return specialResult(NaN, "One or both operands are NaN.");
+  }
+
+  // Handle opposite infinities
+  if (
+    unpacked1.type === "Infinity" &&
+    unpacked2.type === "Infinity" &&
+    unpacked1.sign !== unpacked2.sign
+  ) {
+    return specialResult(
+      NaN,
+      "Positive infinity plus negative infinity is NaN.",
+    );
+  }
+
+  // Handle infinity operands
+  if (unpacked1.type === "Infinity") {
+    return specialResult(value1, "The first operand is infinity.");
+  }
+
+  if (unpacked2.type === "Infinity") {
+    return specialResult(value2, "The second operand is infinity.");
+  }
+
+  // Handle signed zeros
+  if (unpacked1.type === "Zero" && unpacked2.type === "Zero") {
+    const result = unpacked1.sign === 1n && unpacked2.sign === 1n ? -0 : 0;
+
+    return specialResult(result, "Both operands are zero.");
+  }
+
+  steps.push("Unpack both operands into sign, exponent, and significand.");
+
+  // Convert both operands to a common exact binary scale
+  const exact1 = toExactInteger(unpacked1);
+  const exact2 = toExactInteger(unpacked2);
+
+  steps.push("Align both operands to the common exponent of -1074.");
+
+  // Add the signed integer representations
+  const exactResult = exact1 + exact2;
+
+  if (unpacked1.sign === unpacked2.sign) {
+    steps.push(
+      "Add the significands because both operands have the same sign.",
+    );
+  } else {
+    steps.push(
+      "Subtract the significands because the operands have different signs.",
+    );
+  }
+
+  // Handle exact cancellation
+  if (exactResult === 0n) {
+    return specialResult(0, "The operands cancel each other out.");
+  }
+
+  steps.push("Normalize the exact result.");
+
+  // Pack and round the result
+  const packed = packResult(exactResult);
+  const resultBits = packed.bits;
+
+  steps.push("Extract the Guard, Round, and Sticky bits.");
+  steps.push("Apply round-to-nearest, ties-to-even.");
+  steps.push("Pack the rounded result into IEEE 754 binary64.");
+
+  const result = bitsToNumber(resultBits);
+  const formatted = formatResult(resultBits);
+
+  return {
+    operand1: value1,
+    operand2: value2,
+    result,
+    binary: formatted.binary,
+    hex: formatted.hex,
+    grs: packed.grs,
+    steps,
+  };
+}
+
+// ============================ MULTIPLICATION ================================ //

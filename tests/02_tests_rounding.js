@@ -1,3 +1,5 @@
+/** 02_tests_rounding.js */
+
 import { chop, roundUp, roundDown, roundNearestTiesToEven } from "../scripts/rounding.js";
 
 const TEST_CASES = [
@@ -18,7 +20,7 @@ const TEST_CASES = [
 ];
 
 
-function test_rounding() {
+export function test_rounding() {
     console.log("Test Runs for rounding.js")
     const results = TEST_CASES.map(({ num, base, targetDigits, expected }) => {
         const resChop = chop(num, base, targetDigits);
@@ -44,6 +46,3 @@ function test_rounding() {
 
     console.table(results);
 }
-
-
-test_rounding();

@@ -2,7 +2,9 @@
 /** Write to output file `node 00_run_tests.js > results.txts` */
 
 import { test_rounding } from "./02_tests_rounding.js"
+import { test_convert } from "./01_tests_convert.js"
 
 // Insert test functions here
 
 test_rounding();
+test_convert();

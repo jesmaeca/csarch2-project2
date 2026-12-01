@@ -219,17 +219,23 @@ function bitsToNumber(bits) {
 }
 
 /**
- * Formats a 64-bit IEEE 754 pattern into binary and hexadecimal.
+ * Formats a 64-bit IEEE 754 pattern into binary, segmented binary,
+ * and hexadecimal representations.
  *
  * @param {bigint} bits - Packed IEEE 754 representation
- * @returns {object} Binary and hexadecimal representations
+ * @returns {object} Binary, segmented binary, and hexadecimal representations
  */
 function formatResult(bits) {
   const binary = bits.toString(2).padStart(64, "0");
 
   return {
     binary: `${binary[0]} ${binary.slice(1, 12)} ${binary.slice(12)}`,
-    hex: `0x${bits.toString(16).padStart(16, "0")}`,
+    segmented_binary: {
+      sign: binary.slice(0, 1),
+      exponent: binary.slice(1, 12),
+      fraction: binary.slice(12),
+    },
+    hex: `0x${bits.toString(16).padStart(16, "0").toUpperCase()}`,
   };
 }
 
@@ -252,6 +258,7 @@ function specialResult(value, explanation) {
   return {
     result: value,
     binary: formatted.binary,
+    segmented_binary: formatted.segmented_binary,
     hex: formatted.hex,
     grs: { guard: 0, round: 0, sticky: 0 },
     steps: [explanation],
@@ -351,6 +358,7 @@ export function addIEEE754(num1, num2) {
     operand2: value2,
     result,
     binary: formatted.binary,
+    segmented_binary: formatted.segmented_binary,
     hex: formatted.hex,
     grs: packed.grs,
     steps,

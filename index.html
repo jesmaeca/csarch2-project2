@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="styles/style.css">
 </head>
@@ -18,21 +18,62 @@
         <div class="left-column">
             <h1>64-bit Binary Floating Point Machine</h1>
             <h3>Group #3 - Dela Cruz, Lunario, Moraga, Rubia, Woo</h3>
-            <p class="">Machine 3 works with IEEE 754 double precision. Convert a decimal number, see how four rounding
+            <p class="">Machine 3 tackles IEEE 754 double precision. Convert a decimal number, see how four rounding
                 methods treat it, or add and multiply two values with guard, round, and sticky bits.</p>
 
         </div>
 
         <div class="right-column">
-            <div class="">
-                test
+            <div class="container-machine">
+                <!-- Taskbar / Tab Header -->
+                <nav class="machine-tabs" role="tablist" aria-label="Machine Modes">
+                    <button class="tab-btn" role="tab" aria-selected="false" data-tab="arithmetic">Arithmetic</button>
+                    <button class="tab-btn active" role="tab" aria-selected="true"
+                        data-tab="conversion">Conversion</button>
+                    <button class="tab-btn" role="tab" aria-selected="false" data-tab="rounding">Rounding</button>
+                </nav>
+
+                <!-- Tab Views -->
+                <div class="machine-content">
+                    <section id="tab-arithmetic" class="tab-panel" role="tabpanel" hidden>
+                        <h2>Title</h2>
+                        <p>Desc</p>
+                    </section>
+                    <section id="tab-conversion" class="tab-panel active" role="tabpanel">
+                        <h2>Title</h2>
+                        <p>Desc</p>
+                    </section>
+                    <section id="tab-rounding" class="tab-panel" role="tabpanel" hidden>
+                        <h2>Title</h2>
+                        <p>Desc</p>
+                    </section>
+                </div>
             </div>
         </div>
-
     </main>
 
     <script>
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.tab-panel');
 
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                panels.forEach(p => {
+                    p.classList.remove('active');
+                    p.hidden = true;
+                });
+
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                const targetPanel = document.getElementById(`tab-${tab.dataset.tab}`);
+                targetPanel.classList.add('active');
+                targetPanel.hidden = false;
+            });
+        });
     </script>
 </body>
 

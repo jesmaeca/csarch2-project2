@@ -4,9 +4,9 @@
             --ink: #4b1030;
             --accent: #c8226b;
             --soft: #ffb3d1;
-            --pale: #ffd6e6;
+            --pale: #ffcce0;
             --sans: "Arial", system-ui, sans-serif;
-            --mono: "Space Grotesk", ui-monospace, Consolas, monospace;
+            --mono: "Space Grotesk", ui-monospace, monospace;
         }
 
         * {
@@ -17,16 +17,17 @@
             margin: 0;
             background: var(--bg);
             color: var(--ink);
-            font: 400 16px/1.55 var(--sans)
+            font: 400 16px/1.55 var(--sans);
         }
 
         main {
             display: grid;
             grid-template-columns: 1fr 1.5fr;
-            gap: 80px;
+            gap: clamp(24px, 5vw, 80px);
             max-width: 1200px;
+            height: 100vh;
             margin: 0 auto;
-            padding: 40px 20px 80px
+            padding: clamp(16px, 3vh, 32px) 20px;
         }
 
         .left-column {
@@ -34,13 +35,9 @@
             align-content: center;
             justify-items: end;
             text-align: right;
+            min-height: 0;
+            gap: 0px;
         }
-
-        .right-column {
-            display: grid;
-        }
-
-        
 
         h1 {
             font-size: 3.4rem;
@@ -56,4 +53,73 @@
             font-weight: 600;
             margin: 0 0 12px;
             letter-spacing: -.02em
+        }
+
+        .right-column {
+            display: grid;
+            min-height: 0;
+        }
+
+        .container-machine {
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--ink);
+            background: var(--panel);
+            border-radius: 20px;
+            height: 100%;
+            overflow: hidden;
+            box-shadow: 6px 6px 0 var(--ink);
+        }
+
+        .machine-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--pale);
+            border-bottom: 2px solid var(--ink);
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: transparent;
+            border: none;
+            border-right: 2px solid var(--ink);
+            padding: 14px 16px;
+            font-family: var(--mono);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .tab-btn:last-child {
+            border-right: none;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--soft);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: var(--panel);
+        }
+
+        .tab-btn:focus-visible {
+            outline: 2px solid var(--ink);
+            outline-offset: -4px;
+        }
+
+        .machine-content {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+        }
+
+        .tab-panel h2 {
+            margin: 0 0 12px;
+            font-family: var(--mono);
+            font-size: 1.35rem;
+            color: var(--ink);
         }

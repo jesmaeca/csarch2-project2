@@ -1,6 +1,7 @@
 /** 03_tests_arithmetic.js */
 
 import { addIEEE754 } from "../scripts/arithmetic.js";
+import { ColoredStatus } from "./test_utils.js"
 
 // ***************** ADDITION TESTS *****************
 
@@ -138,7 +139,7 @@ const TEST_CASES = [
 ];
 
 export function test_arithmetic() {
-  console.log("Test Runs for arithmetic.js");
+  console.log("\nTest Runs for arithmetic.js");
 
   const results = TEST_CASES.map(({ description, num1, num2, expected }) => {
     const result = addIEEE754(num1, num2);
@@ -156,9 +157,10 @@ export function test_arithmetic() {
       Result: `${String(result.result)} [${String(expected.result)}]`,
       Hexadecimal: `${result.hex} [${expected.hexadecimal}]`,
       GRS: `${result.grs.guard}${result.grs.round}${result.grs.sticky} [${expected.grs.guard}${expected.grs.round}${expected.grs.sticky}]`,
-      Status: passed ? "PASS" : "FAIL",
+      Status: new ColoredStatus(passed)
     };
   });
 
   console.table(results);
+  return results;
 }

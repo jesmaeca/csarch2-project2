@@ -1,6 +1,7 @@
 /** 01_tests_convert.js */
 
 import { decimalToDP } from "../scripts/convert.js";
+import { ColoredStatus } from "./test_utils.js"
 
 const TEST_CASES = [
     { description: "Positive Whole Number", input: 10, display: "10.0", binary: "0100000000100100000000000000000000000000000000000000000000000000", hexadecimal: "0x4024000000000000" },
@@ -15,7 +16,7 @@ const TEST_CASES = [
 ];
 
 export function test_convert() {
-    console.log("Test Runs for convert.js");
+    console.log("\nTest Runs for convert.js");
 
     const results = TEST_CASES.map(({ description, input, display, binary, hexadecimal }) => {
         const result = decimalToDP(input);
@@ -28,9 +29,10 @@ export function test_convert() {
             Input: display,
             Binary: `${result.binary} [${binary}]`,
             Hexadecimal: `${result.hexadecimal} [${hexadecimal}]`,
-            Status: passed ? "PASS" : "FAIL"
+            Status: new ColoredStatus(passed)
         };
     });
 
     console.table(results);
+    return
 }

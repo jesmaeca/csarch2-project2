@@ -1,7 +1,7 @@
 /** Run all test cases using `node 00_run_tests.js` */
 /** Write to output file `node 00_run_tests.js > results.txts` */
 
-import { test_arithmetic } from "./03_tests_arithmetic.js";
+import { test_arithmetic, test_multiplication } from "./03_tests_arithmetic.js";
 import { test_rounding } from "./02_tests_rounding.js";
 import { test_convert } from "./01_tests_convert.js";
 
@@ -9,8 +9,9 @@ import { test_convert } from "./01_tests_convert.js";
 const resConvert = test_convert() ?? [];
 const resRounding = test_rounding() ?? [];
 const resArithmetic = test_arithmetic() ?? [];
+const resMultiplication = test_multiplication() ?? [];
 
-const allResults = [...resConvert, ...resRounding, ...resArithmetic];
+const allResults = [...resConvert, ...resRounding, ...resArithmetic, ...resMultiplication];
 const failures = allResults.filter(r => !r.Status.passed);
 
 if (failures.length > 0) {

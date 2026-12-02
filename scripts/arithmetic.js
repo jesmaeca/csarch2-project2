@@ -49,16 +49,16 @@ export function unpackDouble(value) {
 
     const bits = view.getBigUint64(0);
 
-    const sign = (bits >> 63 n) & 1 n;
-    const exponent = (bits >> 52 n) & 0x7ff n;
-    const fraction = bits & 0xfffffffffffff n;
+    const sign = (bits >> 63n) & 1n;
+    const exponent = (bits >> 52n) & 0x7ffn;
+    const fraction = bits & 0xfffffffffffffn;
 
     let type;
 
-    if (exponent === 0 n) {
-        type = fraction === 0 n ? "Zero" : "Subnormal";
-    } else if (exponent === 0x7ff n) {
-        type = fraction === 0 n ? "Infinity" : "NaN";
+    if (exponent === 0n) {
+        type = fraction === 0n ? "Zero" : "Subnormal";
+    } else if (exponent === 0x7ffn) {
+        type = fraction === 0n ? "Infinity" : "NaN";
     } else {
         type = "Normal";
     }
@@ -66,12 +66,12 @@ export function unpackDouble(value) {
     let unbiasedExponent = null;
 
     if (type === "Normal") {
-        unbiasedExponent = exponent - 1023 n;
+        unbiasedExponent = exponent - 1023n;
     } else if (type === "Subnormal") {
-        unbiasedExponent = -1022 n;
+        unbiasedExponent = -1022n;
     }
 
-    const significand = type === "Normal" ? (1 n << 52 n) | fraction : fraction;
+    const significand = type === "Normal" ? (1n << 52n) | fraction : fraction;
 
     return {
         sign,
@@ -91,15 +91,15 @@ export function unpackDouble(value) {
  */
 function toExactInteger(unpacked) {
     if (unpacked.type === "Zero") {
-        return 0 n;
+        return 0n;
     }
 
     const shift =
-        unpacked.type === "Normal" ? unpacked.unbiasedExponent + 1022 n : 0 n;
+        unpacked.type === "Normal" ? unpacked.unbiasedExponent + 1022n : 0n;
 
     const magnitude = unpacked.significand << shift;
 
-    return unpacked.sign === 1 n ? -magnitude : magnitude;
+    return unpacked.sign === 1n ? -magnitude : magnitude;
 }
 
 /**
@@ -128,10 +128,10 @@ function getGRSBits(magnitude, shift) {
         };
     }
 
-    const guard = Number((magnitude >> BigInt(shift - 1)) & 1 n);
-    const round = shift >= 2 ? Number((magnitude >> BigInt(shift - 2)) & 1 n) : 0;
+    const guard = Number((magnitude >> BigInt(shift - 1)) & 1n);
+    const round = shift >= 2 ? Number((magnitude >> BigInt(shift - 2)) & 1n) : 0;
     const sticky =
-        shift > 2 && (magnitude & ((1 n << BigInt(shift - 2)) - 1 n)) !== 0 n ? 1 : 0;
+        shift > 2 && (magnitude & ((1n << BigInt(shift - 2)) - 1n)) !== 0n ? 1 : 0;
 
     return { guard, round, sticky };
 }
@@ -157,20 +157,20 @@ function roundExactResult(magnitude) {
  * @returns {object} Packed result and GRS information
  */
 function packResult(exactResult) {
-    if (exactResult === 0 n) {
+    if (exactResult === 0n) {
         return {
-            bits: 0 n,
+            bits: 0n,
             grs: { guard: 0, round: 0, sticky: 0 },
         };
     }
 
-    const sign = exactResult < 0 n ? 1 n : 0 n;
+    const sign = exactResult < 0n ? 1n : 0n;
 
-    let magnitude = exactResult < 0 n ? -exactResult : exactResult;
+    let magnitude = exactResult < 0n ? -exactResult : exactResult;
     // Exact subnormal results do not require rounding.
-    if (magnitude < 1 n << 52 n) {
+    if (magnitude < 1n << 52n) {
         return {
-            bits: (sign << 63 n) | magnitude,
+            bits: (sign << 63n) | magnitude,
             grs: { guard: 0, round: 0, sticky: 0 },
         };
     }
@@ -182,12 +182,12 @@ function packResult(exactResult) {
     magnitude = roundExactResult(magnitude);
 
     const length = bitLength(magnitude);
-    const unbiasedExponent = BigInt(length - 1) - 1074 n;
+    const unbiasedExponent = BigInt(length - 1) - 1074n;
 
     // Handle overflow to infinity.
-    if (unbiasedExponent > 1023 n) {
+    if (unbiasedExponent > 1023n) {
         return {
-            bits: (sign << 63 n) | (0x7ff n << 52 n),
+            bits: (sign << 63n) | (0x7ffn << 52n),
             grs,
         };
     }
@@ -195,10 +195,10 @@ function packResult(exactResult) {
     const significandShift = length - 53;
     const significand = magnitude >> BigInt(significandShift);
 
-    const fraction = significand & 0xfffffffffffff n;
-    const exponent = unbiasedExponent + 1023 n;
+    const fraction = significand & 0xfffffffffffffn;
+    const exponent = unbiasedExponent + 1023n;
 
-    const bits = (sign << 63 n) | (exponent << 52 n) | fraction;
+    const bits = (sign << 63n) | (exponent << 52n) | fraction;
 
     return { bits, grs };
 }
@@ -309,7 +309,7 @@ export function addIEEE754(num1, num2) {
 
     // Handle signed zeros
     if (unpacked1.type === "Zero" && unpacked2.type === "Zero") {
-        const result = unpacked1.sign === 1 n && unpacked2.sign === 1 n ? -0 : 0;
+        const result = unpacked1.sign === 1n && unpacked2.sign === 1n ? -0 : 0;
 
         return specialResult(result, "Both operands are zero.");
     }
@@ -336,7 +336,7 @@ export function addIEEE754(num1, num2) {
     }
 
     // Handle exact cancellation
-    if (exactResult === 0 n) {
+    if (exactResult === 0n) {
         return specialResult(0, "The operands cancel each other out.");
     }
 
@@ -391,7 +391,7 @@ function roundProduct(magnitude, shift) {
     // If value is above B or 0.5 (halfway) -> round up
     // If value is below halfway point -> round down (not incremented)
     // If value is tied at B or 0.5 -> round up if odd, round down if even
-    if (grs.guard === 1 && (grs.round === 1 || grs.sticky === 1 || (rounded & 1 n) === 1 n)) {
+    if (grs.guard === 1 && (grs.round === 1 || grs.sticky === 1 || (rounded & 1n) === 1n)) {
         rounded++;
     }
 
@@ -410,10 +410,10 @@ function roundProduct(magnitude, shift) {
  * @returns {Object} Packed result and GRS bits
  */
 function packProduct(product, scale, sign) {
-    const signBit = sign << 63 n;
+    const signBit = sign << 63n;
 
     // Checks if product is 0
-    if (product === 0 n) {
+    if (product === 0n) {
         return {
             bits: signBit,
             grs: { guard: 0, round: 0, sticky: 0, },
@@ -429,7 +429,7 @@ function packProduct(product, scale, sign) {
     // Check if theres an overflow (basically for infinity and NaN)
     if (exponent > 1023) {
         return {
-            bits: signBit | (0x7ff n << 52 n), // The 52n moves the exponent pattern into exponent field
+            bits: signBit | (0x7ffn << 52n), // The 52n moves the exponent pattern into exponent field
             grs: {
                 guard: 0,
                 round: 0,
@@ -447,14 +447,14 @@ function packProduct(product, scale, sign) {
 
         // Normalize again if rounding creates an extra bit
         if (bitLength(significand) > 53) {
-            significand >>= 1 n;
+            significand >>= 1n;
             exponent++;
         }
 
         // Check if theres an overflow after rounding again
         if (exponent > 1023) {
             return {
-                bits: signBit | (0x7ff n << 52 n),
+                bits: signBit | (0x7ffn << 52n),
                 grs: rounded.grs,
             };
         }
@@ -463,10 +463,10 @@ function packProduct(product, scale, sign) {
         const biasedExponent = BigInt(exponent + 1023);
 
         // Remove the implicit leading 1
-        const fraction = significand & 0xfffffffffffff n;
+        const fraction = significand & 0xfffffffffffffn;
 
         // Combine the sign, exponent, and fraction
-        const bits = signBit | (biasedExponent << 52 n) | fraction;
+        const bits = signBit | (biasedExponent << 52n) | fraction;
 
         return {
             bits: bits,
@@ -481,9 +481,9 @@ function packProduct(product, scale, sign) {
     const significand = rounded.value;
 
     // Check if rounding turns the result into a normal number
-    if (significand >= (1 n << 52 n)) {
+    if (significand >= (1n << 52n)) {
         return {
-            bits: signBit | (1 n << 52 n),
+            bits: signBit | (1n << 52n),
             grs: rounded.grs,
         };
     }
@@ -533,7 +533,7 @@ export function multiplyIEEE754(num1, num2) {
         unpacked1.type === "Infinity" ||
         unpacked2.type === "Infinity"
     ) {
-        const result = sign === 1 n ? -Infinity : Infinity;
+        const result = sign === 1n ? -Infinity : Infinity;
         return specialResult(result, "One operand is infinity.");
     }
 
@@ -542,7 +542,7 @@ export function multiplyIEEE754(num1, num2) {
         unpacked1.type === "Zero" ||
         unpacked2.type === "Zero"
     ) {
-        const result = sign === 1 n ? -0 : 0;
+        const result = sign === 1n ? -0 : 0;
         return specialResult(result, "One operand is zero.");
     }
 

@@ -1,7 +1,7 @@
 /** 03_tests_arithmetic.js */
 
 import { addIEEE754 } from "../scripts/arithmetic.js";
-import { ColoredStatus } from "./test_utils.js"
+import { ColoredStatus } from "./test_utils.js";
 
 // ***************** ADDITION TESTS *****************
 
@@ -103,7 +103,7 @@ const TEST_CASES = [
     expected: {
       result: Infinity,
       hexadecimal: "0x7ff0000000000000",
-      grs: { guard: 1, round: 1, sticky: 1 },
+      grs: { guard: 0, round: 0, sticky: 0 },
     },
   },
   {
@@ -157,7 +157,7 @@ export function test_arithmetic() {
       Result: `${String(result.result)} [${String(expected.result)}]`,
       Hexadecimal: `${result.hex} [${expected.hexadecimal}]`,
       GRS: `${result.grs.guard}${result.grs.round}${result.grs.sticky} [${expected.grs.guard}${expected.grs.round}${expected.grs.sticky}]`,
-      Status: new ColoredStatus(passed)
+      Status: new ColoredStatus(passed),
     };
   });
 

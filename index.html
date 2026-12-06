@@ -4,12 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Machine 3: 64-bit binary floating point</title>
+    <title>Machine 3: 64-bit Binary Floating Point</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles/style.css">
 </head>
 
@@ -18,34 +16,176 @@
         <div class="left-column">
             <h1>64-bit Binary Floating Point Machine</h1>
             <h3>Group #3 - Dela Cruz, Lunario, Moraga, Rubia, Woo</h3>
-            <p class="">Machine 3 tackles IEEE 754 double precision. Convert a decimal number, see how four rounding
+            <p>Machine 3 tackles IEEE 754 double precision. Convert a decimal number, see how four rounding
                 methods treat it, or add and multiply two values with guard, round, and sticky bits.</p>
-
         </div>
 
         <div class="right-column">
             <div class="container-machine">
-                <!-- Taskbar / Tab Header -->
-                <nav class="machine-tabs" role="tablist" aria-label="Machine Modes">
-                    <button class="tab-btn" role="tab" aria-selected="false" data-tab="arithmetic">Arithmetic</button>
-                    <button class="tab-btn active" role="tab" aria-selected="true"
-                        data-tab="conversion">Conversion</button>
-                    <button class="tab-btn" role="tab" aria-selected="false" data-tab="rounding">Rounding</button>
+                <nav class="machine-tabs">
+                    <button class="tab-btn active" data-tab="conversion">Conversion</button>
+                    <button class="tab-btn" data-tab="rounding">Rounding</button>
+                    <button class="tab-btn" data-tab="arithmetic">Arithmetic</button>
                 </nav>
 
-                <!-- Tab Views -->
                 <div class="machine-content">
-                    <section id="tab-arithmetic" class="tab-panel" role="tabpanel" hidden>
-                        <h2>Title</h2>
-                        <p>Desc</p>
+                    <!-- CONVERSION -->
+                    <section id="tab-conversion" class="tab-panel active">
+                        <h2>Decimal to IEEE 754 Double Precision</h2>
+                        <form id="form-convert" class="machine-form">
+                            <div class="input-row">
+                                <div class="field grow">
+                                    <label for="conv-input">Decimal Number</label>
+                                    <input id="conv-input" type="text" placeholder="e.g. -13.625, 0.1, Infinity, NaN" required>
+                                </div>
+                                <button type="submit" class="btn-primary">Convert</button>
+                            </div>
+                            <div class="quick-pills">
+                                <span>Presets:</span>
+                                <button type="button" class="pill" data-target="conv-input" data-val="-13.625">-13.625</button>
+                                <button type="button" class="pill" data-target="conv-input" data-val="0.1">0.1</button>
+                                <button type="button" class="pill" data-target="conv-input" data-val="-0">-0</button>
+                                <button type="button" class="pill" data-target="conv-input" data-val="Infinity">Infinity</button>
+                                <button type="button" class="pill" data-target="conv-input" data-val="NaN">NaN</button>
+                            </div>
+                        </form>
+
+                        <div id="conv-error" class="error-box" hidden></div>
+
+                        <div id="conv-output" class="output-area" hidden>
+                            <div class="result-card">
+                                <span class="result-label">64-Bit Binary (Sign · Exponent · Fraction)</span>
+                                <div class="bit-segments">
+                                    <div class="seg seg-sign">
+                                        <small>Sign (1)</small>
+                                        <code id="conv-sign">0</code>
+                                    </div>
+                                    <div class="seg seg-exp">
+                                        <small>Exponent (11)</small>
+                                        <code id="conv-exp">00000000000</code>
+                                    </div>
+                                    <div class="seg seg-frac">
+                                        <small>Fraction (52)</small>
+                                        <code id="conv-frac">0000000000000000000000000000000000000000000000000000</code>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="result-grid two-col">
+                                <div class="result-card">
+                                    <span class="result-label">Spaced Binary</span>
+                                    <code id="conv-spaced" class="mono-val">—</code>
+                                </div>
+                                <div class="result-card">
+                                    <span class="result-label">Hexadecimal</span>
+                                    <code id="conv-hex" class="mono-val">—</code>
+                                </div>
+                            </div>
+                        </div>
                     </section>
-                    <section id="tab-conversion" class="tab-panel active" role="tabpanel">
-                        <h2>Title</h2>
-                        <p>Desc</p>
+
+                    <!-- ROUNDING -->
+                    <section id="tab-rounding" class="tab-panel" hidden>
+                        <h2>Four Rounding Methods</h2>
+                        <form id="form-round" class="machine-form">
+                            <div class="input-row">
+                                <div class="field grow">
+                                    <label for="round-input">Number (Decimal or Binary)</label>
+                                    <input id="round-input" type="text" placeholder="e.g. 12.3456 or 101.11011" required>
+                                </div>
+                                <div class="field small">
+                                    <label for="round-base">Format</label>
+                                    <select id="round-base">
+                                        <option value="10">Decimal (Base 10)</option>
+                                        <option value="2">Binary (Base 2)</option>
+                                    </select>
+                                </div>
+                                <div class="field tiny">
+                                    <label for="round-digits">Target Digits</label>
+                                    <input id="round-digits" type="number" min="1" max="64" value="4" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary full-width">Round Value</button>
+                        </form>
+
+                        <div id="round-error" class="error-box" hidden></div>
+
+                        <div id="round-output" class="output-area" hidden>
+                            <div class="result-grid two-col">
+                                <div class="result-card">
+                                    <span class="result-label">Chopping (Truncation)</span>
+                                    <code id="res-chop" class="mono-val">—</code>
+                                </div>
+                                <div class="result-card">
+                                    <span class="result-label">Round-Up (+∞)</span>
+                                    <code id="res-up" class="mono-val">—</code>
+                                </div>
+                                <div class="result-card">
+                                    <span class="result-label">Round-Down (-∞)</span>
+                                    <code id="res-down" class="mono-val">—</code>
+                                </div>
+                                <div class="result-card highlight">
+                                    <span class="result-label">Round-to-Nearest (Ties-to-Even)</span>
+                                    <code id="res-even" class="mono-val">—</code>
+                                </div>
+                            </div>
+                        </div>
                     </section>
-                    <section id="tab-rounding" class="tab-panel" role="tabpanel" hidden>
-                        <h2>Title</h2>
-                        <p>Desc</p>
+
+                    <!-- ARITHMETIC -->
+                    <section id="tab-arithmetic" class="tab-panel" hidden>
+                        <h2>Arithmetic with GRS Bits</h2>
+                        <form id="form-arith" class="machine-form">
+                            <div class="input-row">
+                                <div class="field grow">
+                                    <label for="arith-op1">Operand 1 (Decimal or 16-Hex)</label>
+                                    <input id="arith-op1" type="text" placeholder="e.g. 1.5 or 0x3ff8000000000000" required>
+                                </div>
+                                <div class="field small">
+                                    <label for="arith-operation">Operation</label>
+                                    <select id="arith-operation">
+                                        <option value="add">Addition (+)</option>
+                                        <option value="multiply">Multiplication (x)</option>
+                                    </select>
+                                </div>
+                                <div class="field grow">
+                                    <label for="arith-op2">Operand 2 (Decimal or 16-Hex)</label>
+                                    <input id="arith-op2" type="text" placeholder="e.g. 2.25 or 0x4002000000000000" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary full-width">Calculate</button>
+                        </form>
+
+                        <div id="arith-error" class="error-box" hidden></div>
+
+                        <div id="arith-output" class="output-area" hidden>
+                            <div class="grs-bar">
+                                <div class="grs-chip"><span>Guard (G)</span><strong id="grs-g">0</strong></div>
+                                <div class="grs-chip"><span>Round (R)</span><strong id="grs-r">0</strong></div>
+                                <div class="grs-chip"><span>Sticky (S)</span><strong id="grs-s">0</strong></div>
+                            </div>
+
+                            <div class="result-card">
+                                <span class="result-label">Binary (Spaced)</span>
+                                <code id="arith-bin" class="mono-val">—</code>
+                            </div>
+
+                            <div class="result-grid two-col">
+                                <div class="result-card">
+                                    <span class="result-label">Hexadecimal</span>
+                                    <code id="arith-hex" class="mono-val">—</code>
+                                </div>
+                                <div class="result-card">
+                                    <span class="result-label">Decimal</span>
+                                    <code id="arith-dec" class="mono-val">—</code>
+                                </div>
+                            </div>
+
+                            <div class="result-card">
+                                <span class="result-label">Step-by-Step Solution</span>
+                                <ol id="arith-steps" class="steps-list"></ol>
+                            </div>
+                        </div>
                     </section>
                 </div>
             </div>
@@ -53,26 +193,136 @@
     </main>
 
     <script>
-        const tabs = document.querySelectorAll('.tab-btn');
-        const panels = document.querySelectorAll('.tab-panel');
-
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => {
-                    t.classList.remove('active');
-                    t.setAttribute('aria-selected', 'false');
+        // Tab switching 
+        (function () {
+            var tabs = document.querySelectorAll(".tab-btn");
+            var panels = document.querySelectorAll(".tab-panel");
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () {
+                    tabs.forEach(function (t) { t.classList.remove("active"); });
+                    panels.forEach(function (p) { p.classList.remove("active"); p.hidden = true; });
+                    tab.classList.add("active");
+                    var target = document.getElementById("tab-" + tab.dataset.tab);
+                    target.classList.add("active");
+                    target.hidden = false;
                 });
-                panels.forEach(p => {
-                    p.classList.remove('active');
-                    p.hidden = true;
-                });
-
-                tab.classList.add('active');
-                tab.setAttribute('aria-selected', 'true');
-                const targetPanel = document.getElementById(`tab-${tab.dataset.tab}`);
-                targetPanel.classList.add('active');
-                targetPanel.hidden = false;
             });
+        })();
+    </script>
+
+    <script type="module">
+        import { decimalToDP } from "./scripts/convert.js";
+        import { chop, roundUp, roundDown, roundNearestTiesToEven } from "./scripts/rounding.js";
+        import * as arithmetic from "./scripts/arithmetic.js";
+
+        // Preset Pills for Conversion
+        document.querySelectorAll(".pill").forEach(pill => {
+            pill.addEventListener("click", () => {
+                const input = document.getElementById(pill.dataset.target);
+                input.value = pill.dataset.val;
+                input.form.requestSubmit();
+            });
+        });
+
+        // Conversion Handler
+        document.getElementById("form-convert").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const raw = document.getElementById("conv-input").value.trim();
+            const errBox = document.getElementById("conv-error");
+            const outBox = document.getElementById("conv-output");
+
+            errBox.hidden = true;
+
+            const parsed = Number(raw);
+            if (raw === "" || (Number.isNaN(parsed) && raw.toLowerCase() !== "nan")) {
+                errBox.textContent = "Please enter a valid decimal number, Infinity, -Infinity, or NaN.";
+                errBox.hidden = false;
+                outBox.hidden = true;
+                return;
+            }
+
+            const res = decimalToDP(parsed);
+            const { sign, exponent, fraction } = res.segmented_binary;
+
+            document.getElementById("conv-sign").textContent = sign;
+            document.getElementById("conv-exp").textContent = exponent;
+            document.getElementById("conv-frac").textContent = fraction;
+            document.getElementById("conv-spaced").textContent = `${sign} ${exponent} ${fraction}`;
+            document.getElementById("conv-hex").textContent = res.hexadecimal;
+            outBox.hidden = false;
+        });
+
+        // Rounding Handler
+        document.getElementById("form-round").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const num = document.getElementById("round-input").value.trim();
+            const base = Number(document.getElementById("round-base").value);
+            const digits = Number(document.getElementById("round-digits").value);
+            const errBox = document.getElementById("round-error");
+            const outBox = document.getElementById("round-output");
+
+            errBox.hidden = true;
+
+            const validPattern = base === 2 ? /^[+-]?[01]+(\.[01]+)?$/ : /^[+-]?\d+(\.\d+)?$/;
+            if (!validPattern.test(num)) {
+                errBox.textContent = base === 2
+                    ? "Enter a valid binary string (only 0s, 1s, and an optional point)."
+                    : "Enter a valid decimal string (digits 0-9 and an optional decimal point).";
+                errBox.hidden = false;
+                outBox.hidden = true;
+                return;
+            }
+
+            document.getElementById("res-chop").textContent = chop(num, base, digits);
+            document.getElementById("res-up").textContent = roundUp(num, base, digits);
+            document.getElementById("res-down").textContent = roundDown(num, base, digits);
+            document.getElementById("res-even").textContent = roundNearestTiesToEven(num, base, digits);
+            outBox.hidden = false;
+        });
+
+        // 3. Arithmetic Handler
+        document.getElementById("form-arith").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const op1 = document.getElementById("arith-op1").value.trim();
+            const op2 = document.getElementById("arith-op2").value.trim();
+            const operation = document.getElementById("arith-operation").value;
+            const errBox = document.getElementById("arith-error");
+            const outBox = document.getElementById("arith-output");
+
+            errBox.hidden = true;
+
+            try {
+                let res;
+                if (operation === "add") {
+                    res = arithmetic.addIEEE754(op1, op2);
+                } else if (typeof arithmetic.multiplyIEEE754 === "function") {
+                    res = arithmetic.multiplyIEEE754(op1, op2);
+                } else {
+                    throw new Error("multiplyIEEE754() is not yet exported in arithmetic.js.");
+                }
+
+                document.getElementById("grs-g").textContent = res.grs.guard;
+                document.getElementById("grs-r").textContent = res.grs.round;
+                document.getElementById("grs-s").textContent = res.grs.sticky;
+
+                document.getElementById("arith-bin").textContent = res.binary;
+                document.getElementById("arith-hex").textContent = res.hex.toUpperCase().replace("0X", "0x");
+                document.getElementById("arith-dec").textContent = Object.is(res.result, -0) ? "-0" : String(res.result);
+
+                const stepsList = document.getElementById("arith-steps");
+                stepsList.innerHTML = "";
+                res.steps.forEach(step => {
+                    const li = document.createElement("li");
+                    li.textContent = step;
+                    stepsList.appendChild(li);
+                });
+
+                outBox.hidden = false;
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.hidden = false;
+                outBox.hidden = true;
+            }
         });
     </script>
 </body>

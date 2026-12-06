@@ -116,7 +116,7 @@ Screenshots for each case below are in [`/screenshots`](./screenshots).
 
 **Multiplication:** positive and negative operands, two negatives, rounding case `0.1 * 0.2`, `0 * 0`, signed zero (`-0 * 2`), multiplication by zero, subnormal results (including rounding to zero), `Infinity * 5`, `0 * Infinity` (NaN), and hexadecimal operand input.
 
-All 39 test cases pass with `node 00_run_tests.js`.
+All 45 test cases pass with `node 00_run_tests.js`.
 
 ---
 

@@ -8,7 +8,7 @@ A web-based simulator for IEEE 754 binary double-precision (binary64). It conver
 | | |
 |---|---|
 | **Live site** | `https://csarch2-project2.vercel.app/` |
-| **Video walkthrough** | `<paste YouTube link>` |
+| **Video walkthrough** | `https://youtu.be/lzkFL_0WeNk` |
 | **Screenshots** | See [`/screenshots`](./screenshots) |
 
 ---

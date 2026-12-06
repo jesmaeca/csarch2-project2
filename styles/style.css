@@ -235,6 +235,12 @@ select:focus {
     background: var(--soft);
 }
 
+span.sub {
+  font-size: 0.75em;       /* Scales down relative to the parent font size */
+  vertical-align: sub;     /* Lowers the text below the baseline */
+  line-height: 0;          /* Prevents the subscript from stretching the line height */
+}
+
 /* Outputs & Cards */
 .output-area {
     display: flex;

@@ -193,7 +193,12 @@ function applyRounding(num, base, targetDigits, mode) {
     const parsed = parseNumber(num);
 
     if (parsed.isZero) {
-        return parsed.negative ? '-0' : '0';
+        if (targetDigits == 1) 
+            return parsed.negative ? '-0' : '0';
+        else {
+            let zero = parsed.negative ? '-0.' : '0.';
+            return zero + '0'.repeat(targetDigits - 1);
+        }
     }
 
     let {
@@ -201,6 +206,10 @@ function applyRounding(num, base, targetDigits, mode) {
         digits,
         decimalPosition
     } = parsed;
+
+    if (digits.length < targetDigits) {
+        digits = digits + '0'.repeat(targetDigits - digits.length)
+    }
 
     // Separate retained and discarded digits.
     const kept = digits.slice(0, targetDigits);

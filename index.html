@@ -42,11 +42,11 @@
                             </div>
                             <div class="quick-pills">
                                 <span>Presets:</span>
-                                <button type="button" class="pill" data-target="conv-input" data-val="-13.625">-13.625</button>
-                                <button type="button" class="pill" data-target="conv-input" data-val="0.1">0.1</button>
-                                <button type="button" class="pill" data-target="conv-input" data-val="-0">-0</button>
-                                <button type="button" class="pill" data-target="conv-input" data-val="Infinity">Infinity</button>
-                                <button type="button" class="pill" data-target="conv-input" data-val="NaN">NaN</button>
+                                <button type="button" class="pill pill-conv" data-target="conv-input" data-val="-13.625">-13.625</button>
+                                <button type="button" class="pill pill-conv" data-target="conv-input" data-val="0.1">0.1</button>
+                                <button type="button" class="pill pill-conv" data-target="conv-input" data-val="-0">-0</button>
+                                <button type="button" class="pill pill-conv" data-target="conv-input" data-val="Infinity">Infinity</button>
+                                <button type="button" class="pill pill-conv" data-target="conv-input" data-val="NaN">NaN</button>
                             </div>
                         </form>
 
@@ -106,6 +106,44 @@
                                 </div>
                             </div>
                             <button type="submit" class="btn-primary full-width">Round Value</button>
+                            <div class="quick-pills">
+                                <span>Presets:</span>
+                                <button 
+                                    type="button" 
+                                    class="pill pill-rounding" 
+                                    data-target="round-input, round-base, round-digits" 
+                                    data-val="9.996, 10, 3">
+                                    9.996<span class="sub">10</span>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="pill pill-rounding" 
+                                    data-target="round-input, round-base, round-digits" 
+                                    data-val="0.004567, 10, 3">
+                                    0.004567<span class="sub">10</span>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="pill pill-rounding" 
+                                    data-target="round-input, round-base, round-digits" 
+                                    data-val="-10.111, 2, 4">
+                                    10.111<span class="sub">2</span>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="pill pill-rounding" 
+                                    data-target="round-input, round-base, round-digits" 
+                                    data-val="1.111, 2, 3">
+                                    1.111<span class="sub">2</span>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="pill pill-rounding" 
+                                    data-target="round-input, round-base, round-digits" 
+                                    data-val="0.001011, 2, 2">
+                                    0.001011<span class="sub">2</span>
+                                </button>
+                            </div>
                         </form>
 
                         <div id="round-error" class="error-box" hidden></div>
@@ -124,7 +162,7 @@
                                     <span class="result-label">Round-Down (-∞)</span>
                                     <code id="res-down" class="mono-val">—</code>
                                 </div>
-                                <div class="result-card highlight">
+                                <div class="result-card">
                                     <span class="result-label">Round-to-Nearest (Ties-to-Even)</span>
                                     <code id="res-even" class="mono-val">—</code>
                                 </div>
@@ -216,13 +254,27 @@
         import * as arithmetic from "./scripts/arithmetic.js";
 
         // Preset Pills for Conversion
-        document.querySelectorAll(".pill").forEach(pill => {
+        document.querySelectorAll(".pill-conv").forEach(pill => {
             pill.addEventListener("click", () => {
                 const input = document.getElementById(pill.dataset.target);
                 input.value = pill.dataset.val;
                 input.form.requestSubmit();
             });
         });
+
+        
+        document.querySelectorAll('.pill-rounding').forEach(button => {
+            button.addEventListener("click", () => {
+                const targets = button.dataset.target.split(',').map(s => s.trim());
+                const values = button.dataset.val.split(',').map(s => s.trim());
+
+                targets.forEach((id, index) => {
+                    const input = document.getElementById(id);
+                    input.value = values[index];
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                })
+            })
+        })
 
         // Conversion Handler
         document.getElementById("form-convert").addEventListener("submit", (e) => {
@@ -280,7 +332,7 @@
             outBox.hidden = false;
         });
 
-        // 3. Arithmetic Handler
+        // Arithmetic Handler
         document.getElementById("form-arith").addEventListener("submit", (e) => {
             e.preventDefault();
             const op1 = document.getElementById("arith-op1").value.trim();

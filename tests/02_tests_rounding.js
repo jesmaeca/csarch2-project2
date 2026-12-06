@@ -31,7 +31,19 @@ const TEST_CASES = [
     { description: 'Cascading carry overflow',
         num: '1.111',     base: 2,  targetDigits: 3, expected: { chop: '1.11',   up: '10.0',   down: '1.11',   even: '10.0' } },
     { description: 'Sub-unit leading zeros',
-        num: '0.001011',  base: 2,  targetDigits: 2, expected: { chop: '0.0010', up: '0.0011', down: '0.0010', even: '0.0011' } }
+        num: '0.001011',  base: 2,  targetDigits: 2, expected: { chop: '0.0010', up: '0.0011', down: '0.0010', even: '0.0011' } },
+    { description: 'Special Case target digits > current number of digits',
+        num: '12.345',    base: 10, targetDigits: 10, expected: { chop: '12.34500000',  up: '12.34500000',  down: '12.34500000',  even: '12.34500000' } },
+    { description: 'Special Case target digits > current number of digits',
+        num: '10.101',    base: 2,  targetDigits: 6, expected: { chop: '10.1010',  up: '10.1010',  down: '10.1010',  even: '10.1010' } },
+    { description: 'Special Case target digits > current number of digits',
+        num: '0.004',    base: 10,  targetDigits: 3, expected: { chop: '0.00400',  up: '0.00400',  down: '0.00400',  even: '0.00400' } },
+    { description: 'Special Case target digits > current number of digits',
+        num: '12',    base: 10,  targetDigits: 10, expected: { chop: '12.00000000',  up: '12.00000000',  down: '12.00000000',  even: '12.00000000' } },
+    { description: 'Exact Zero (Positive)',
+        num: '0',    base: 10,  targetDigits: 3, expected: { chop: '0.00',  up: '0.00',  down: '0.00',  even: '0.00' } },
+    { description: 'Exact Zero (Negative)',
+        num: '-0',    base: 10,  targetDigits: 3, expected: { chop: '-0.00',  up: '-0.00',  down: '-0.00',  even: '-0.00' } },
 ];
 
 

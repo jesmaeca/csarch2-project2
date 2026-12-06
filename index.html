@@ -304,11 +304,24 @@
             outBox.hidden = false;
         });
 
+        // Expands scientific notation (e.g. 5e-324) into a plain decimal string
+        function expandScientific(s) {
+            const m = s.match(/^([+-]?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/);
+            if (!m) return s;
+            const [, sign, int, frac = "", exp] = m;
+            const digits = int + frac;
+            const point = int.length + parseInt(exp, 10);
+            if (point <= 0) return sign + "0." + "0".repeat(-point) + digits;
+            if (point >= digits.length) return sign + digits + "0".repeat(point - digits.length);
+            return sign + digits.slice(0, point) + "." + digits.slice(point);
+        }
+
         // Rounding Handler
         document.getElementById("form-round").addEventListener("submit", (e) => {
             e.preventDefault();
-            const num = document.getElementById("round-input").value.trim();
             const base = Number(document.getElementById("round-base").value);
+            const rawInput = document.getElementById("round-input").value.trim();
+            const num = base === 10 ? expandScientific(rawInput) : rawInput;
             const digits = Number(document.getElementById("round-digits").value);
             const errBox = document.getElementById("round-error");
             const outBox = document.getElementById("round-output");
@@ -319,7 +332,7 @@
             if (!validPattern.test(num)) {
                 errBox.textContent = base === 2
                     ? "Enter a valid binary string (only 0s, 1s, and an optional point)."
-                    : "Enter a valid decimal string (digits 0-9 and an optional decimal point).";
+                    : "Enter a valid decimal string (digits 0-9, an optional decimal point, and optional e-notation like 5e-324).";
                 errBox.hidden = false;
                 outBox.hidden = true;
                 return;

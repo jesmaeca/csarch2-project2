@@ -34,7 +34,7 @@ A web-based simulator for IEEE 754 binary double-precision (binary64). It conver
 ### 3. Arithmetic: addition and multiplication with GRS
 - **Input:** two operands in decimal or IEEE hexadecimal, and the operation (addition or multiplication).
 - **Output:** the Guard, Round and Sticky bits, the final result in binary (spaced), hexadecimal and decimal, and a step-by-step solution.
-- **Special cases handled:** `NaN` operands, `Infinity + (-Infinity)`, infinity operands, signed zeros, exact cancellation, subnormal results, and overflow to infinity.
+- **Special cases handled:** `NaN` operands, `Infinity + (-Infinity)`, `0 * Infinity`, infinity operands, signed zeros, exact cancellation, subnormal results, and overflow to infinity.
 
 ---
 
@@ -54,6 +54,8 @@ Hex operands **require the `0x` prefix** so that a 16-digit decimal is never mis
 
 Each operand is unpacked into its sign, exponent and significand (with the hidden bit restored for normal numbers). Both are then expressed as exact integers in units of 2^-1074, so alignment loses no information. The two integers are added, and the exact sum is normalized to 53 significant bits. The bits shifted out give the **Guard**, **Round** and **Sticky** bits, and the result is rounded with round-to-nearest, ties-to-even before being packed back into sign, exponent and fraction fields. BigInt arithmetic is used throughout, so no precision is lost in intermediate steps.
 
+**Multiplication** XORs the sign bits, adds the unbiased exponents, and multiplies the two 53-bit significands into an exact product of up to 106 bits. The product is normalized to 53 bits, the discarded bits give G, R and S, and the result is rounded to nearest, ties-to-even. Overflow becomes Infinity, tiny results become subnormals, and `0 * Infinity` is NaN.
+
 ---
 
 ## Project structure
@@ -64,12 +66,12 @@ styles/style.css        Styling
 scripts/
   convert.js            Decimal to binary64 conversion
   rounding.js           Chop, round-up, round-down, ties-to-even
-  arithmetic.js         Operand parsing, unpacking, addition (and multiplication)
+  arithmetic.js         Operand parsing, unpacking, addition and multiplication
 tests/
   00_run_tests.js       Runs all test suites
   01_tests_convert.js   Conversion test cases
   02_tests_rounding.js  Rounding test cases
-  03_tests_arithmetic.js Arithmetic test cases
+  03_tests_arithmetic.js Addition and multiplication test cases
   test_utils.js         Colored PASS/FAIL helper
   results.txt           Saved test output
 screenshots/            Output screenshots for all test cases
@@ -110,7 +112,11 @@ Screenshots for each case below are in [`/screenshots`](./screenshots).
 
 **Rounding:** exact ties with even and odd retained digits, values just above a tie, negative numbers, cascading carry (`9.996`, `1.111`), leading zeros (`0.004567`), whole numbers, in both base 10 and base 2.
 
-**Arithmetic (addition):** positive and negative operands, two negatives, rounding case `0.1 + 0.2`, `0 + 0`, `-0 + -0`, exact cancellation, subnormal addition, overflow to Infinity, `Infinity + 5`, `Infinity + -Infinity`, and hexadecimal operand input.
+**Addition:** positive and negative operands, two negatives, rounding case `0.1 + 0.2`, `0 + 0`, `-0 + -0`, exact cancellation, subnormal addition, overflow to Infinity, `Infinity + 5`, `Infinity + -Infinity`, and hexadecimal operand input.
+
+**Multiplication:** positive and negative operands, two negatives, rounding case `0.1 * 0.2`, `0 * 0`, signed zero (`-0 * 2`), multiplication by zero, subnormal results (including rounding to zero), `Infinity * 5`, `0 * Infinity` (NaN), and hexadecimal operand input.
+
+All 39 test cases pass with `node 00_run_tests.js`.
 
 ---
 

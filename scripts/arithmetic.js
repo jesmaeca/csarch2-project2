@@ -15,23 +15,26 @@ export function parseOperand(input) {
 
     const value = input.trim();
 
-    if (/^(0x)?[0-9a-f]{16}$/i.test(value)) {
-        const bits = BigInt(value.startsWith("0x") ? value : `0x${value}`);
-
-        const buffer = new ArrayBuffer(8);
-        const view = new DataView(buffer);
-
-        view.setBigUint64(0, bits);
+    // Hexadecimal: must start with 0x and have exactly 16 hex digits
+    if (/^0x[0-9a-f]{16}$/i.test(value)) {
+        const view = new DataView(new ArrayBuffer(8));
+        view.setBigUint64(0, BigInt(value));
         return view.getFloat64(0);
     }
 
-    const number = Number(value);
+    // Special values (case-insensitive)
+    if (/^nan$/i.test(value)) return NaN;
+    if (/^\+?inf(inity)?$/i.test(value)) return Infinity;
+    if (/^-inf(inity)?$/i.test(value)) return -Infinity;
 
-    if (Number.isNaN(number)) {
-        throw new Error("Invalid number input.");
+    // Plain decimal only (rejects "", "0x10", "0b11", "1_0", etc.)
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(value)) {
+        throw new Error(
+            "Invalid operand. Use a decimal (e.g. 1.5), Infinity, NaN, or 0x followed by 16 hex digits."
+        );
     }
 
-    return number;
+    return Number(value);
 }
 
 /**
@@ -568,6 +571,15 @@ export function multiplyIEEE754(num1, num2) {
 
     // Keep the significant bits and round using GRS
     const packed = packProduct(product, resultScale, sign);
+
+    steps.push(`Unpack both operands: sign bits ${unpacked1.sign} and ${unpacked2.sign}, unbiased exponents ${exponent1} and ${exponent2}.`);
+    steps.push(`XOR the sign bits: ${unpacked1.sign} XOR ${unpacked2.sign} = ${sign}.`);
+    steps.push(`Add the exponents: ${exponent1} + ${exponent2} = ${exponent1 + exponent2}.`);
+    steps.push(`Multiply the 53-bit significands to get an exact ${length}-bit product.`);
+    steps.push(`Normalize: the product's leading bit gives an exponent of ${exponent}${shift > 0 ? `, so ${shift} low bits are discarded` : ""}.`);
+    steps.push(`GRS bits from the discarded bits: G=${packed.grs.guard}, R=${packed.grs.round}, S=${packed.grs.sticky}.`);
+    steps.push("Apply round-to-nearest, ties-to-even using G, R and S.");
+    steps.push("Pack the sign, biased exponent and fraction into IEEE 754 binary64.");
 
     // Convert the final bits into a JS number
     const result = bitsToNumber(packed.bits);
